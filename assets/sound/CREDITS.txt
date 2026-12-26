@@ -1,0 +1,77 @@
+「二百万冊」の音に使った録音
+
+どれも、録音者または公開者が権利を放棄しています(CC0、またはパブリックドメイン)。
+必要なところだけを切り出し、雑音を減らし、速さと響きを変えて重ねました。
+
+■ 部屋と時計
+  Oxford Brookes University, Gypsy Lane, Oxford - Brookes Library Quiet Space / Richard Bentley
+    BrookesLibrarySilentSpace040219.mp3
+    https://archive.org/details/aporee_43021_49044  (Public Domain Mark 1.0)
+  Grandfather Clock, Hackney, London, UK - Time Passes / david.j.pitt
+    GrandfatherClock.mp3
+    https://archive.org/details/aporee_52813_60333  (Public Domain Mark 1.0)
+
+■ 積み重なる本
+  Hardcover books dropped / stilgar
+    Hardcover books dropped.ogg
+    https://commons.wikimedia.org/wiki/File:Hardcover_books_dropped.ogg  (パブリックドメイン)
+  Softcover books dropped / stilgar
+    Softcover books dropped.ogg
+    https://commons.wikimedia.org/wiki/File:Softcover_books_dropped.ogg  (パブリックドメイン)
+
+■ 天井と屋根
+  Red Library: Foley Props 5
+    R29-30-Breaking Wooden Poles.flac
+    https://archive.org/details/Red_Library_Foley_Props_5  (CC0 1.0)
+  GOLD TAPE: 26 Crashes
+    G26-12a-Wood Splinters.flac
+    https://archive.org/details/GOLD_TAPE_26_Crashes  (CC0 1.0)
+  Red Library: Crashes
+    R29-04-Crashing Collapse of Wood Building.flac
+    https://archive.org/details/Red_Library_Crashes  (CC0 1.0)
+  SSE Library: CERAMICS
+    CERMCrsh_Pottery fall and breaks; several takes_CS_USC.flac
+    https://archive.org/details/SSE_Library_CERAMICS  (CC0 1.0)
+  SSE Library: DIRT & SAND
+    DIRTMvmt_Falling rock & dirt debris_CS_USC.flac
+    https://archive.org/details/SSE_Library_DIRT_SAND  (CC0 1.0)
+  Versilian Community Sample Library / Versilian Studios
+    bassdrum_hit_mp1.wav
+    bassdrum_hit_mf1.wav
+    https://github.com/sgossner/VCSL  (CC0 1.0)
+
+■ 束になってめくれる紙
+  GOLD TAPE: 21 Birds
+    G21-05-Wing Flutter.flac
+    https://archive.org/details/GOLD_TAPE_21_Birds  (CC0 1.0)
+
+■ 昇る風、雲の上の風、頂上の空気
+  Buzludzha, Bulgaria, inside hall - Buzludzha, Bulgaria, large hall 6 / LIGNA
+    Buzludzha9hall6.mp3
+    https://archive.org/details/aporee_45489_51652  (Public Domain Mark 1.0)
+  Saint-Georges-d'Oléron, Frankrijk - wind in tent
+    windintent.mp3
+    https://archive.org/details/aporee_28245_32538  (Public Domain Mark 1.0)
+  SSE Library: WIND
+    WIND_Jim Cook?s wind; bluster; prairie wind_CS_USC.flac
+    https://archive.org/details/SSE_Library_WIND  (CC0 1.0)
+  GOLD TAPE: 55 56 Weather Wind
+    G56-28-Continuous Wind.flac
+    https://archive.org/details/GOLD_TAPE_55_56_Weather-Wind  (CC0 1.0)
+
+■ 舞い降りる一冊の頁
+  Book sound effects
+    pg1.wav ～ pg20.wav
+    https://archive.org/details/book-sound-effects  (CC0 1.0)
+
+■ 灯りの響き(グラスの縁とガラスの鐘)、低い太鼓
+  SSE Library: BELLS
+    BELLHand_Glass bell; medium size_CS_USC.wav
+    https://archive.org/details/SSE_Library_BELLS  (CC0 1.0)
+  Versilian Community Sample Library / Versilian Studios
+    glass2_F#4_Slow_1_Main.wav
+    glass3_A#4_Slow_1_Main.wav
+    glass4_D5_Slow_2_Main.wav
+    glass1_D#4_Slow_1_Main.wav
+    bassdrum_hit_pp1.wav
+    https://github.com/sgossner/VCSL  (CC0 1.0)
