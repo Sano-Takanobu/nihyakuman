@@ -5,8 +5,9 @@ import { solids, tiles, boxMesh, tileMesh, treeMesh, shelf, mul, SHELVED } from 
 import * as sound from './audio.js';
 
 const $ = s => document.querySelector(s), view = $('#view');
+let ready = false; const failed = () => { $('#no').hidden = false; $('#wait').hidden = true; }; addEventListener('error', () => ready || failed());
 const gl = view.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
-if (!gl || !(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))) { $('#no').hidden = false; throw new Error('WebGL2 needed'); }
+if (!gl || !(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))) { failed(); throw new Error('WebGL2 needed'); }
 gl.getExtension('OES_texture_float_linear');
 const PHONE = matchMedia('(pointer:coarse)').matches, CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -90,8 +91,8 @@ const TOP = DESK + STEP * ALL, T2 = 14.6, T3 = 26.2, SLOW = LATE, AWAY = 40000, 
 const LANDS = [...Array(SLOW)].map((_, k) => T3 - .9 + .20 * k + .022 * k * k), landed = t => { let k = 0; while (k < SLOW && t >= LANDS[k]) k++; return ALL - SLOW + k; };
 const height = t => DESK + STEP * (t > 12 ? landed(t) : Math.min(count(t), ALL - SLOW));
 const lightAt = y => TW + RUN * (Math.max(0, y) / TOP) ** .7;   // when the light, running up from the ground, reaches a height
-const BREAK = when((2.6 - DESK) / STEP), BREAKR = when((4.5 - DESK) / STEP), LAG = .34, T1 = 8.3, END = 11.4;
-const LIFT = 2050, C1 = height(T1 - LAG), V1 = (height(T1 - LAG + .001) - C1) / .001, EASE = 4 * (LIFT - C1) / V1;
+const BREAK = when((2.6 - DESK) / STEP), BREAKR = when((4.5 - DESK) / STEP), LAG = .34, T1 = 8.55;
+const LIFT = DESK + STEP * 2e5, C1 = height(T1 - LAG), V1 = (height(T1 - LAG + .001) - C1) / .001, EASE = 4 * (LIFT - C1) / V1;
 
 const curve = K => { // monotone cubic through [time, value]
   const n = K.length, d = [], m = []; for (let i = 0; i + 1 < n; i++) d.push((K[i + 1][1] - K[i][1]) / (K[i + 1][0] - K[i][0]));
@@ -100,15 +101,15 @@ const curve = K => { // monotone cubic through [time, value]
 };
 const C = {
   above: curve([[0, .415], [1.6, .44], [2.7, .34], [3.5, .12], [4.2, .0], [5.2, 0], [23, 0], [26.4, .34], [28, .42], [32, .40], [33.4, .33], [57, .36], [64, .31]]),
-  pitch: curve([[0, -57], [1.7, -55], [2.7, -27], [3.4, -8], [3.9, 14], [4.35, 40], [4.9, 46], [5.3, 6], [5.85, -62], [6.6, -66], [7.3, -40], [7.95, 4], [8.35, 22], [8.9, 20], [10, -4], [11.6, 5], [12.6, 6], [15.2, 22], [16.4, 18], [18.6, -20], [21.5, -20], [24.6, -7], [26.6, -18], [28, -22], [32, -21], [33.4, -16], [36, -9], [39.5, -1], [51, 0], [54, -8], [57.5, -20], [64, -17]]),
+  pitch: curve([[0, -57], [1.7, -55], [2.7, -27], [3.4, -8], [3.9, 14], [4.35, 40], [4.9, 46], [5.3, 6], [5.85, -62], [6.6, -66], [7.3, -40], [7.95, 4], [8.35, 22], [8.9, 20], [10, -4], [11.6, 5], [12.6, 6], [15.2, 22], [16.4, 18], [18.6, -20], [21.5, -20], [24.6, -7], [26.6, -18], [28, -22], [32, -21], [33.4, -16], [36, -9], [39.5, -1], [51, 0], [54, -8], [57.5, -20], [64, -21]]),
   round: curve([[0, 12], [1.7, 9], [3.5, 16], [5, 30], [7, 42], [9, 38], [11.4, 33], [14.6, 33], [20, 58], [26, 82], [33, 88], [51, 97], [58, 116], [66, 124]]),
   off: curve([[0, .29], [1.6, .32], [2.7, .62], [3.6, .78], [4.6, .80], [5.4, 1.0], [6.4, 1.7], [7.6, 1.9], [9.2, 1.5], [11.4, 1.05], [14.6, 1.05], [18, 1.9], [23, 1.9], [26.2, .84], [28, .64], [32, .62], [33.4, .74], [51, .74], [57.5, .90], [66, .78]]),
-  away: curve([[32.8, 0], [36, .46], [39.8, 1], [50.6, 1], [54, .50], [57.2, 0]]),
+  away: curve([[32.8, 0], [36, .46], [39.8, 1], [50.6, 1], [53.4, .32], [57.2, 0]]),
   turn: curve([[0, 0], [4, 0], [5.4, 4], [7, 8], [9, 14], [11.4, 17], [16, 17], [20, 11], [26, 12], [33, 10], [39.5, 9], [51, 9], [57.5, 11]]),
   fov: curve([[0, 38], [1.7, 39], [3.4, 52], [5, 66], [7, 68], [11.4, 62], [16, 62], [20, 66], [26.2, 54], [30, 47], [33, 46], [39, 58], [51, 57], [57.5, 47], [66, 45]]),
   open: curve([[0, 13], [1.7, 14], [3, 8], [3.9, 3], [4.4, 0]]),
-  sun: curve([[14.2, EL0], [17, 13], [19.6, 4.2], [22.2, .1], [26, -4.9], [28.4, -6.0], [31, -7.4], [35, -8.6], [40, -9.5], [45, -10.4], [51, -14], [57, -18]]),
-  exp: curve([[0, .74], [3.2, .80], [4.3, .95], [4.7, 1.15], [4.95, .85], [5.35, .56], [7.7, .48], [8.2, .54], [8.42, 1.2], [8.62, .60], [9.6, .37], [15, .37], [19.6, .46], [22.2, .62], [26, 1.05], [29, 1.5], [33, 1.6], [38, 1.5]])
+  sun: curve([[14.2, EL0], [17, 13], [19.6, 4.2], [22.2, .1], [26, -4.0], [29.5, -5.3], [31.8, -7.4], [35, -8.6], [40, -9.5], [45, -10.4], [51, -14], [57, -18]]),
+  exp: curve([[0, .74], [3.2, .80], [4.3, .95], [4.7, 1.15], [4.95, .85], [5.35, .56], [7.7, .48], [8.2, .54], [8.42, 1.2], [8.62, .60], [9.6, .37], [15, .37], [19.6, .46], [22.2, .62], [26, 1.0], [27.6, 1.45], [30, 1.75], [33, 1.7], [38, 1.5]])
 };
 const SUN0 = (() => { const v = [-.80, .47, .36], l = Math.hypot(...v); return v.map(x => x / l); })(), SAZ = Math.atan2(SUN0[2], SUN0[0]), MOON = [.359, .619, .699];
 const mix = (a, b, k) => a + (b - a) * k, sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, norm = v => { const l = Math.hypot(...v); return v.map(x => x / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -134,7 +135,7 @@ const rushed = [], rush = i => rushed[i] ??= { ...known(i + 4096), c: plain(i) }
 const push = (i, b, x, y, z, q, cam, g = 0) => { const h = b.hard, n = bookN[h]; if (n >= MAX) return; bookN[h]++; const d = bookData[h], o = n * 16; d[o] = x - cam[0]; d[o + 1] = y - cam[1]; d[o + 2] = z - cam[2]; d[o + 3] = q[0]; d[o + 4] = q[1]; d[o + 5] = q[2]; d[o + 6] = q[3]; d[o + 7] = b.L; d[o + 8] = b.T; d[o + 9] = b.W; d[o + 10] = b.c[0]; d[o + 11] = b.c[1]; d[o + 12] = b.c[2]; d[o + 13] = b.title; d[o + 14] = g ? 100 + g : i > 60 && b.cover < 12 ? 99 : b.cover; d[o + 15] = (i & 1023) + h * .5 + .1; };
 const near_ = y => PHONE ? 340 : y < 20 ? 1050 : 600;
 const glow = (i, b, t) => { if (t < TW || !bought(i)) return 0; const a = t - lightAt(b.y) - .22 * (b.title % 7) / 7; return a <= 0 ? 0 : Math.min(1, a / .12) * (.72 + .5 * (b.title % 11) / 11) * (1 + 2.2 * Math.exp(-a * 4)); };
-const blank = { L: .188, W: .131, T: .0185, hard: 1, c: [.86, .85, .82], title: -1, cover: 99, x: 0, z: 0 }, card = { L: .100, W: .0707, T: .0021, hard: 0, c: [.8, .78, .7], title: 0 };
+const blank = { L: .188, W: .131, T: .0185, hard: 1, c: [1.25, 1.24, 1.2], title: -1, cover: 99, x: 0, z: 0 }, card = { L: .100, W: .0707, T: .0021, hard: 0, c: [.8, .78, .7], title: 0 };
 const gather = (t, cam, fast) => {
   bookN[0] = bookN[1] = 0; const NEAR = near_(cam[1]), n = t > 12 ? landed(t) : Math.min(ALL - SLOW, Math.floor(count(t))), mid = Math.floor((cam[1] - DESK) / STEP), wide = Math.hypot(cam[0], cam[2]) > 60;
   if (!wide) for (let i = Math.max(0, mid - NEAR), e = Math.min(n, mid + NEAR); i < e; i++) {
@@ -178,7 +179,7 @@ const picture = (t, dt) => {
   const day = [18.2, 14.9, 10.4].map((v, i) => mix(v, [19.6, 17.4, 14.6][i], high)), up = [.52, .78, 1.22].map((v, i) => mix(v, [.40, .70, 1.25][i], high)), dn = [.55, .56, .30].map((v, i) => mix(v, [1.9, 1.95, 2.05][i], lay));
   // evening: what is left of the sun up here and down there, then the moon
   const el = C.sun(t), sun = aim(SAZ, el), late = t > T2 - .5, N = late ? sm(26.5, 33, t) : 0, MN = late ? sm(46, 52, t) : 0, moonlit = el < -10.6, after = el < -5.75 && !moonlit, KEY = moonlit ? MOON : after ? aim(SAZ, 4) : sun, ag = late ? sm(-5.7, -7, el) * (1 - sm(-7.4, -10.5, el)) : 0, dusk = late ? sm(23.5, 27, t) * (1 - sm(31, 37, t)) : 0, sk = skylight(el), dip = y > 1000 ? Math.sqrt(2 * y / 6371e3) : 0, thin = late ? .20 * sm(15, 33, t) : 0, wind = [late ? -90 * (t - T2) : 0, late ? 55 * (t - T2) : 0], mc = [.40, .50, .68].map(v => v * MN), sh = late ? sunlight(y, el) : [1, 1, 1], sg = late ? sunlight(1500, el) : [1, 1, 1], air = Math.exp(-Math.max(0, y - LIFT) / 9000);
-  const sunHi = day.map((v, i) => v * sh[i]), sunLo = day.map((v, i) => v * sg[i]), keyHi = moonlit ? mc.map(v => v * .6) : after ? [2.6, 1.02, .50].map(v => v * ag) : sunHi, keyLo = moonlit ? mc : sunLo, nite = [.016, .024, .046].map(v => v * N), upHi = up.map((v, i) => v * sk[i] * mix(.10, 1, air) + nite[i] + dusk * [.150, .140, .190][i]), upLo = up.map((v, i) => v * sk[i] + nite[i]), dnHi = dn.map((v, i) => v * sk[i] * mix(.75, 1, air) + nite[i] * .8 + dusk * [.085, .045, .050][i]);
+  const sunHi = day.map((v, i) => v * sh[i]), sunLo = day.map((v, i) => v * sg[i]), keyHi = moonlit ? mc.map(v => v * .6) : after ? [2.6, 1.02, .50].map(v => v * ag) : sunHi, keyLo = moonlit ? mc : sunLo, nite = [.016, .024, .046].map(v => v * N), upHi = up.map((v, i) => v * sk[i] * mix(.10, 1, air) + nite[i] + dusk * [.46, .35, .38][i]), upLo = up.map((v, i) => v * sk[i] + nite[i] + dusk * [.062, .036, .052][i]), dnHi = dn.map((v, i) => v * sk[i] * mix(.75, 1, air) + nite[i] * .8 + dusk * [.17, .09, .10][i]);
   frame++;
   gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.depthMask(true);
   to(SKY); gl.useProgram(P.sky); set(P.sky, { uAlt: y, uSun: sun, uDip: dip }); tri();
@@ -219,7 +220,7 @@ const picture = (t, dt) => {
   // lens, movement, glow, print
   const post = (n, f, o, x) => { to(f); gl.useProgram(P[n]); set(P[n], o); bind(P[n], x); tri(); return f ? f.t : null; }, NF = [near, FARZ], pix = [1 / R.w, 1 / R.h], hp = [2 / R.w, 2 / R.h]; let c = R.main.t;
   const lens = C.open(t) * R.h / 900; if (lens > .3) { const foc = Math.max(.2, -(p.cam[0] * p.f[0] + p.cam[2] * p.f[2]) + (Math.min(smoothTop(t + .1), y + .2) - y) * p.f[1] - (t < 1.7 ? 0 : .04)), m = Math.min(15 * R.h / 1000, lens * 1.3); post('coc', R.half[0], { uLens: [lens, foc, m], uPix: pix, uNF: NF }, { uC: c, uZ: R.z }); post('gather', R.half[1], { uPix: hp, uMax: m }, { uC: R.half[0].t }); c = post('mix', R.full[0], {}, { uC: c, uB: R.half[1].t }); }
-  if (t > .8) c = post('move', c === R.full[0].t ? R.full[1] : R.full[0], { uInv: IV, uPrevVP: clip(p0, near, FARZ), uMove: move, uShut: CALM ? .3 : .72 - .47 * (sm(36, 37.4, t) * (1 - sm(40, 41, t)) + sm(50.8, 51.6, t) * (1 - sm(54, 55, t))), uPix: pix, uNF: NF }, { uC: c, uZ: R.z });
+  if (t > .8) c = post('move', c === R.full[0].t ? R.full[1] : R.full[0], { uInv: IV, uPrevVP: clip(p0, near, FARZ), uMove: move, uShut: CALM ? .3 : .72 - .47 * (sm(36, 37.4, t) * (1 - sm(40, 41, t)) + sm(50.8, 51.6, t) * (1 - sm(57, 58, t))), uPix: pix, uNF: NF }, { uC: c, uZ: R.z });
   let g = c; R.bloom.forEach(([f], i) => { g = post('down', f, { uPix: i ? [1 / R.bloom[i - 1][0].w, 1 / R.bloom[i - 1][0].h] : pix, uFirst: i ? 0 : 1 }, { uC: g }); });
   for (let i = R.bloom.length - 1; i > 0; i--) { const f = R.bloom[i - 1][0]; gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, .58); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); post('up', f, { uPix: [1 / R.bloom[i][0].w, 1 / R.bloom[i][0].h], uK: 1 }, { uC: R.bloom[i][0].t }); gl.disable(gl.BLEND); }
   post('out', null, { uExp: C.exp(t), uBloom: mix(.10, .055, sm(5, 6, t)), uFrame: frame % 64, uFade: 1, uRes: [R.w, R.h] }, { uC: c, uB: R.bloom[0][0].t });
@@ -227,43 +228,57 @@ const picture = (t, dt) => {
 };
 
 // ---- words and clock
-const num = $('#n'), met = $('#m'), again = $('#again'), KAN = '〇一二三四五六七八九';
+const num = $('#n'), met = $('#m'), again = $('#again'), enter = $('#enter'), KAN = '〇一二三四五六七八九';
 const man = n => { const m = Math.round(n / 1e4); return m >= 100 ? `${KAN[Math.floor(m / 100)].replace('一', '')}百${tens(m % 100)}` : tens(m); }, tens = m => (m >= 10 ? (m >= 20 ? KAN[Math.floor(m / 10)] : '') + '十' : '') + (m % 10 ? KAN[m % 10] : '');
 const LAST = Math.round((LIFT - DESK) / STEP), SAY = [       // from, to, lines, seconds between lines
   [.4, 3.2, ['二〇一一年二月十七日、', 'ブックライブ、開店。'], .7],
-  [10.6, 14.6, [`ここまでで、${man(LAST)}万冊。`, `残りの${man(2e6 - LAST)}万冊は、この上にある。`]],
-  [15.6, 18.2, ['二〇一三年八月、二十万冊。']], [19.4, 23.6, ['それから、十三年。']],
+  [10.2, 15.2, ['二〇一三年八月、', `ここまでで${man(LAST)}万冊。`, `残りの${man(2e6 - LAST)}万冊は、この上にある。`], .7],
+  [18.6, 23.4, ['それから、十三年。']],
   [29.2, 32.9, ['二〇二六年九月十八日、', '二百万冊。'], .9],
-  [44.2, 50.4, ['灯っているのは、', 'この一年に一度でも買われた本。', '九十一万七千九百七十九冊。']],
-  [52.4, 57.6, ['売上のおよそ八割五分は、', '上位百作のほかの本から生まれている。'], 1.1],
+  [44.2, 50.4, ['灯っているのは、', 'この一年に一度でも買われた本。', '九十一万七千九百七十九冊。'], 1.1],
+  [52.4, 57.6, ['この一年の売上の、およそ八割五分は、', '上位百作のほかの本から生まれている。'], .9],
   [59.8, 1e9, ['次の一冊は、まだ白い。']]];
-const NOTE = [[27.4, 33, 'マンガの題名は、この十五年で約二倍の長さになりました。'], [62, 1e9, '灯る本の位置と、頂上近くの本の題名は創作です。数字は二〇一三年と二〇二六年の発表によります。']];
-const MARK = [[3776, 8849, '富士山より高い'], [8849, 15000, 'エベレストより高い'], [15000, 25000, '雲のない成層圏'], [29900, 1e9, '観測気球が届く高さ']];
+const NOTE = [[62, 1e9, '個人の作品で、ブックライブの公式のものではありません。\n数字は、二〇二六年九月までの報道によります。\n高さは、一冊を一・五センチとした計算です。\n灯る本の位置と、頂上近くの本の題名は創作です。']];
+const MARK = [[3776, 8849, '富士山より高い'], [8849, 15000, 'エベレストより高い'], [15000, 25000, '雲のない成層圏'], [29900, 1e9, '観測気球が届く高さ']], LIT = 917979;   // LIT: the books bought in the year
+const PEAK = [-23000, 3776, -11200], tag = $('#tag');   // the snowy mountain, as high as Mt. Fuji
 let shown = -1;
 const words = (t, y) => {
   const n = t > T3 - 1.4 ? landed(t) : t > T2 ? Math.max(LAST, Math.min(ALL - SLOW, Math.round((y - DESK) / STEP))) : t > T1 + EASE ? LAST : Math.max(1, Math.min(Math.floor(count(t)), Math.round((y - DESK) / STEP))), h = n * STEP;
-  num.innerHTML = `${n.toLocaleString('en')}<small>冊</small>`; const mk = t > T2 && t < 58 && MARK.find(k => h >= k[0] && h < k[1]); met.textContent = (h < 1 ? `積んだ高さ ${(h * 100).toFixed(1)} cm` : `積んだ高さ ${h < 100 ? h.toFixed(1) : Math.round(h).toLocaleString('en')} m`) + (mk ? `　${mk[2]}` : '');
-  $('#count').classList.toggle('on', t > .9);
+  const lit = t > TW && t < 51.4, mk = t > T2 && t < 58 && (t > 34.5 ? [0, 0, '富士山の約八倍'] : MARK.find(k => h >= k[0] && h < k[1]));
+  num.innerHTML = `${n.toLocaleString('en')}<small>冊${lit ? 'のうち' : ''}</small>`;
+  if (lit) met.innerHTML = `<b>${Math.round(LIT * Math.min(1, (t - TW) / RUN) ** (1 / .7)).toLocaleString('en')}</b><small>冊</small>`; else met.textContent = (h < 1 ? `積んだ高さ ${(h * 100).toFixed(1)} cm` : `積んだ高さ ${h < 100 ? h.toFixed(1) : Math.round(h).toLocaleString('en')} m`) + (mk ? `　${mk[2]}` : '');
+  $('#count').classList.toggle('on', t > .9); $('#shade').classList.toggle('on', t > 8.6 && t < 20); const near = t > 38.6 && t < 43.8; tag.classList.toggle('on', near); if (t > 37 && t < 46) { const p = pose(t, innerWidth / innerHeight), d = PEAK.map((v, i) => v - p.cam[i] - (i === 1 ? (PEAK[0] ** 2 + PEAK[2] ** 2) / 12742e3 : 0)), at = a => d[0] * a[0] + d[1] * a[1] + d[2] * a[2], z = at(p.f); const x = (at(p.r) / z / p.tx + 1) / 2 * innerWidth; tag.firstElementChild.style.left = `${Math.min(0, innerWidth - 14 - x - (tag.half ||= tag.firstElementChild.offsetWidth / 2))}px`; tag.style.transform = `translate(${x.toFixed(1)}px,${((1 - at(p.u) / z / p.ty) / 2 * innerHeight).toFixed(1)}px)`; }
+  $('#count').classList.toggle('ink', t > 8.28 && t < 8.6);
   const g = SAY.findIndex(k => t >= k[0] - .3 && t < k[1] + 1.4); if (g !== shown) { shown = g; $('#say').replaceChildren(...(g < 0 ? [] : SAY[g][2]).map(x => Object.assign(document.createElement('span'), { textContent: x }))); if (g === 0) $('#say').querySelectorAll('span').forEach(e => e.style.transitionDuration = '.6s'); }
   if (g >= 0) [...$('#say').children].forEach((e, i) => e.classList.toggle('on', t > SAY[g][0] + i * (SAY[g][3] ?? 1.5) && t < SAY[g][1]));
   const nt = NOTE.find(k => t >= k[0] && t < k[1]); if (nt && $('#note').textContent !== nt[2]) $('#note').textContent = nt[2]; $('#note').classList.toggle('on', !!nt); again.classList.toggle('on', t > 63);
 };
-let t0 = 0, hold = null, after = null, last = 0, slow = 0, seen = 0;
+let t0 = 0, hold = 0, after = null, last = 0, away = 0;
+// A smaller picture when frames come late, and the full one again when that did not help or is no longer needed.
+let seen = 0, slow = 0, sum = 0, easy = 0, before = 0, wait = 0, tries = 0, stuck = false;
+const fresh = () => { scale = 1; seen = slow = sum = easy = before = wait = tries = 0; stuck = false; };
+const pace = dt => {
+  if (wait > 0) { wait--; return; } seen++; sum += dt; if (dt > 24) slow++; if (seen < 24) return;
+  const mean = sum / seen, late = slow > 14, calm = slow === 0; seen = slow = sum = 0;
+  if (before && mean > before * .93) { scale = Math.min(1, scale / .82); before = 0; stuck = true; wait = 12; return; }   // no faster for being smaller: the screen itself is slow
+  before = 0; easy = calm ? easy + 1 : 0;
+  if (late && !stuck && scale > .5) { before = mean; scale *= .82; wait = 12; } else if (easy > 10 && scale < 1 && tries < 1) { scale = Math.min(1, scale / .82); easy = 0; tries++; wait = 12; }
+};
 const loop = now => {
   const t = hold ?? (now - t0) / 1000, dt = now - last; last = now; words(t, picture(t)); sound.follow(t, hold !== null); if (after) { after(); after = null; }
-  if (hold === null && t > .3 && document.visibilityState === 'visible') { seen++; if (dt > 24) slow++; if (seen >= 24) { if (slow > 14 && scale > .5) scale *= .82; seen = slow = 0; } }
+  if (hold === null && t > .3 && !document.hidden) pace(dt);
   requestAnimationFrame(loop);
 };
-const start = () => { hold = null; t0 = performance.now(); bState = -1; was = null; };
+const start = () => { hold = null; t0 = performance.now(); bState = -1; was = null; fresh(); enter.classList.remove('on'); };
 again.addEventListener('click', start);
-// Sound needs a press. The first one tells the story again from the beginning; after that the button only turns it off and on.
-let heard = false; const ear = $('#sound');
-ear.addEventListener('click', async () => {
-  if (sound.on) sound.turnOff(); else try { await sound.turnOn(); if (!heard || nihyaku.at() > 60) start(); heard = true; } catch (e) { console.error(e); ear.textContent = '音を出せません'; return; }
-  ear.textContent = sound.on ? '音を消す' : '音を出す';
-});
-document.addEventListener('visibilitychange', () => sound.hush(document.hidden));
+// Sound needs a press, so the first book waits for one. If the sound is late, the piece goes on and the sound joins it.
+let want = true, begun = false; const ear = $('#sound'), label = () => { ear.textContent = want ? '音を消す' : '音を出す'; enter.firstElementChild.textContent = want ? '押すと始まります。音が出ます。' : '押すと始まります。'; };
+const turn = () => want ? sound.turnOn().then(() => { if (!want) sound.turnOff(); }).catch(e => { console.error(e); want = false; label(); }) : sound.turnOff();
+ear.addEventListener('click', () => { want = !want; label(); if (begun) turn(); });
+enter.addEventListener('click', async () => { if (begun) return; begun = true; enter.classList.remove('on'); if (want) await Promise.race([turn(), new Promise(r => setTimeout(r, 2500))]); start(); });
+// Looking away stops the clock.
+document.addEventListener('visibilitychange', () => { sound.hush(document.hidden); if (document.hidden) away = performance.now(); else if (away) { t0 += performance.now() - away; away = 0; } });
 addEventListener('resize', () => { if (R) R.fresh = true; });
 window.nihyaku = { seek: t => { hold = t; }, play: start, shot: f => { after = f; }, cost: (t, n = 10) => { const px = new Uint8Array(4), done = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); for (let i = 6; i > 0; i--) picture(t - i / 60); done(); const a = performance.now(); for (let i = 0; i < n; i++) picture(t + i / 60); done(); return +((performance.now() - a) / n).toFixed(1); }, P, at: () => hold ?? (performance.now() - t0) / 1000, info: () => ({ w: R.w, h: R.h, scale, books: [...bookN], BREAK, BREAKR, C1, V1, EASE, LAST }) };
 for (const t of [0, 4.6, 5.6, 8.6, 11, 24, 45, 60]) picture(t);   // warm every program before the clock starts
-gl.finish(); requestAnimationFrame(n => { start(); last = n; view.classList.add('on'); requestAnimationFrame(loop); sound.fetchEarly(); });
+gl.finish(); requestAnimationFrame(n => { ready = true; last = n; view.classList.add('on'); $('#wait').hidden = true; $('#sound').hidden = false; enter.classList.add('on'); requestAnimationFrame(loop); sound.fetchEarly(); });

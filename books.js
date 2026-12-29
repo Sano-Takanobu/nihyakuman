@@ -29,7 +29,7 @@ const block = b => {            // 64 books always make exactly 0.96 m
 };
 export const bottom = i => { const b = Math.floor(i / BLOCK); return DESK + b * BLOCK * STEP + block(b)[i - b * BLOCK]; };
 export const thick = i => { const b = Math.floor(i / BLOCK), r = block(b); return r[i - b * BLOCK + 1] - r[i - b * BLOCK]; };
-export const bought = i => hash(i & 4095, 21) < .459;     // 917,979 of 2,000,000; which ones is chance
+export const bought = i => hash(i & 4095, 21) < .4509;     // 917,964 of the two million, for 917,979; which ones is chance
 export const plain = i => i === 0 ? lin(0x14243f) : PAL[Math.floor(hash(i & 4095, 3) * PAL.length)];
 // Higher up the backs drift slowly through the hues, as sets of the same series do on a shelf.
 export const colour = i => {

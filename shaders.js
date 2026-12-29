@@ -22,13 +22,14 @@ uniform float uThin; uniform vec2 uWind;
 float dens(vec3 p,float lod,bool fine){
   float h=(p.y-B0)/(B1-B0); if(h<0.||h>1.) return 0.;
   vec2 w=p.xz; float r=length(w); w+=uWind; p.xz=w;
+  float clear=uCam.y>4000.?smoothstep(4000.,14000.,uCam.y)*smoothstep(15000.,7000.,length(w-uWind-vec2(-23000.,-11200.))):0.;
   float big=textureLod(uN3,vec3(w/11000.+.31,.37),0.).r, mid=textureLod(uN3,vec3(w/4300.+.17,.71),0.).g;
   float far=smoothstep(1500.,9000.,r), cov=.50+.17*far+.44*(big-.5)+.26*(mid-.5)+.42*exp(-r*r/(420.*420.))-uThin;
   float tw=smoothstep(.62,.86,textureLod(uN3,vec3(w/7300.+.57,.13),0.).r)*smoothstep(900.,2600.,r);
   float ht=mix(.36+.26*mid,.99,tw*.9); ht=mix(ht,.56,exp(-r*r/(700.*700.)));
   float prof=smoothstep(0.,.05,h)*(1.-smoothstep(ht*.35,ht,h));
   vec4 n=textureLod(uN3,p/vec3(1900.,1500.,1900.),lod);
-  if(uCam.y>4000.){ float g=smoothstep(4000.,14000.,uCam.y); vec2 z=mat2(.8,.6,-.6,.8)*w; float a=textureLod(uN3,vec3(z/61000.,.21),0.).r,c=textureLod(uN3,vec3(z/23000.,.63),0.).r; cov=clamp(cov+g*((a-.5)*2.6+(c-.5)*1.5-.03),.02,1.); n=mix(n,textureLod(uN3,vec3(z.x,p.y,z.y)/vec3(4300.,1900.,4300.),lod),.55*g); }
+  if(uCam.y>4000.){ float g=smoothstep(4000.,14000.,uCam.y); vec2 z=mat2(.8,.6,-.6,.8)*w; float a=textureLod(uN3,vec3(z/61000.,.21),0.).r,c=textureLod(uN3,vec3(z/23000.,.63),0.).r; cov=clamp(cov+g*((a-.5)*2.6+(c-.5)*1.5-.03)-clear*.8,.02,1.); n=mix(n,textureLod(uN3,vec3(z.x,p.y,z.y)/vec3(4300.,1900.,4300.),lod),.55*g); }
   float b=n.r*.62+n.g*.25+n.b*.13;
   float d=sat((b*prof*1.25-(1.-cov))/cov);
   if(fine&&d>0.){ vec4 e=textureLod(uN3,p/310.+vec3(.2,.5,.1),lod+1.); float f=e.g*.6+e.b*.28+e.a*.12; vec4 e2=textureLod(uN3,p/73.,lod+1.); f=f*.72+.28*(e2.g*.6+e2.b*.4); d=sat((d-(1.-f)*.56*(1.-.6*d))/.66); }
@@ -176,7 +177,7 @@ float fb(vec2 p,int n){ float s=0.,a=.5; for(int i=0;i<n;i++){ s+=a*vn(p); p=mat
 void main(){ vec2 p=(vUv-.5)*uSpan; float r=length(p); vec2 w=p+140.*vec2(fb(p/900.,3),fb(p/900.+40.,3));
   bool big=uSpan>2e5; float hill=pow(fb(w/2600.+3.1,big?3:8),1.6)*520.-40., soft=(fb(p/210.,5)-.48)*26.; float inland=dot(p,normalize(vec2(.62,.78)));
   float d=inland+620.+230.*(fb(p/700.+9.,5)-.5)*2.+420.*(fb(p/3600.+2.,4)-.5)*2.; d+=smoothstep(26000.,120000.,r)*(150000.*(fb(p/170000.+5.3,5)-.47)*2.); float land=smoothstep(-160.,big?2400.:360.,d);
-  float h=mix(0.,hill*smoothstep(300.,2600.,r)*smoothstep(0.,1800.,d+400.),smoothstep(200.,1500.,r))+soft*smoothstep(22.,190.,r); h=mix(-60.,h,land); { vec2 m=p-vec2(-23000.,-11200.); float a=atan(m.y,m.x),q=length(m)*(1.+.05*sin(a*3.+1.)+.03*sin(a*7.)); float rid=fb(vec2(a*5.5,q/9000.),5)-.5; float c=4000.*pow(max(0.,1.-q/17000.),2.5); c-=smoothstep(1000.,250.,q)*330.; h=max(h,c+rid*1500.*smoothstep(500.,4500.,q)*smoothstep(15000.,6000.,q)-30.); } o=vec4(h,0,0,1); }`;
+  float h=mix(0.,hill*smoothstep(300.,2600.,r)*smoothstep(0.,1800.,d+400.),smoothstep(200.,1500.,r))+soft*smoothstep(22.,190.,r); h=mix(-60.,h,land); { vec2 m=p-vec2(-23000.,-11200.); float a=atan(m.y,m.x),q=length(m)*(1.+.05*sin(a*3.+1.)+.03*sin(a*7.)); float rid=fb(vec2(a*5.5,q/9000.),5)-.5; float c=4137.*pow(max(0.,1.-q/17000.),2.5); c-=smoothstep(1000.,250.,q)*330.; h=max(h,c+rid*1500.*smoothstep(500.,4500.,q)*smoothstep(15000.,6000.,q)-30.); } o=vec4(h,0,0,1); }`;
 export const vsLand = `${H} ${FRAME} ${TERR} layout(location=0) in vec2 aP; uniform mat4 uVP; out vec3 vW; out vec3 vRel;
 void main(){ vec3 w=vec3(aP.x,0.,aP.y); w.y=max(tH(aP),SEA); if(length(aP)<14.) w.y=min(w.y,0.)-.04; vW=w; vRel=w-uCam; vRel.y-=dot(aP,aP)/(2.*6371e3); gl_Position=uVP*vec4(vRel,1.); }`;
 // HIGH: the ground as seen from 9 km up and more, where a field is smaller than a pixel; night falls only there.
@@ -233,7 +234,7 @@ void main(){ vec2 p=vW.xz; float r=length(p),dist=length(vRel),px=dist*.0011/max
 #endif
     c=c/PI*(uSunC*max(dot(M,uSun),0.)*sh*mix(1.,ao,.75)+PI*uUp*(h>1300.?1.5:1.)*(.6+.4*M.y)*ao*(.6+.4*cs));
 #ifdef HIGH
-    if(uNight>0.){ c*=mix(1.,.55,uNight); if(h<420.) c+=uNight*lamps(p,h,px); }
+    if(uNight>0.){ c*=mix(1.,h>1300.?2.2:.55,uNight); if(h<420.) c+=uNight*lamps(p,h,px); }
 #endif
   }
   c=overCloud(haze(c,vRel),dist); if(any(isnan(c))) c=vec3(0); o=vec4(c,1.); }`;
@@ -242,7 +243,7 @@ export const vsSky = `${H} uniform mat4 uInv; out vec3 vD; void main(){ vec2 p=v
 export const fsSkyDraw = `${H} ${FRAME} ${AIR} uniform mat3 uGal; in vec3 vD; out vec4 o; void main(){ vec3 d=normalize(vD); vec3 c=skyL(d); float m=dot(d,uSun); if(uNight>0.){ vec3 g=uGal*d; float b=asin(clamp(g.z,-1.,1.)),n=textureLod(uN3,g*.62+.2,0.).r,n2=textureLod(uN3,g*1.9+.4,0.).g,n3=.5*textureLod(uN3,g.zxy*3.1+.7,0.).r+.5*textureLod(uN3,g.yzx*1.3+.1,0.).g; float w=exp(-b*b/.045)*(.35+.65*sat(g.x*.5+.6)); float du=smoothstep(.42,.75,n2*.6+n*.5-.10*abs(b)*8.)*exp(-b*b/.012); c+=uNight*mix(vec3(.026,.032,.050),vec3(.072,.063,.060),exp(-b*b/.010))*w*(.30+2.1*n*n3)*(1.-.78*du); } c+=uSunC*14.*smoothstep(.99995,.99999,m)+uSunC*(.10*pow(max(m,0.),3500.)+.022*pow(max(m,0.),300.)+.006*pow(max(m,0.),40.)); o=vec4(min(overCloud(c,1e7),vec3(400.)),1.); }`;
 
 // The stars: true places for the bright ones, chance for the rest.
-export const vsStar = `${H} layout(location=0) in vec4 aS; layout(location=1) in vec3 aC; uniform mat4 uVP; uniform float uNight,uPx,uT; out vec3 vC; void main(){ gl_Position=uVP*vec4(aS.xyz*4e5,1.); float s=sqrt(aS.w); float r=clamp(1.15+s*.55,1.2,3.6)*uPx; gl_PointSize=r*4.; vC=aC*aS.w*uNight*(1.44/(r*r))*uPx*uPx*4.6; }`;
+export const vsStar = `${H} layout(location=0) in vec4 aS; layout(location=1) in vec3 aC; uniform mat4 uVP; uniform float uNight,uPx,uT,uDip; out vec3 vC; void main(){ gl_Position=aS.y<-sin(uDip)?vec4(2.,2.,2.,1.):uVP*vec4(aS.xyz*4e5,1.); float s=sqrt(aS.w); float r=clamp(1.15+s*.55,1.2,3.6)*uPx; gl_PointSize=r*4.; vC=aC*aS.w*uNight*(1.44/(r*r))*uPx*uPx*4.6; }`;
 export const fsStar = `${H} in vec3 vC; out vec4 o; void main(){ vec2 q=gl_PointCoord*4.-2.; o=vec4(vC*exp(-dot(q,q)*1.6),0.); }`;
 
 // Books -------------------------------------------------------------------------------------------------
@@ -277,7 +278,7 @@ void main(){ int part=int(vPart+.5); vec3 l=vL,n=normalize(vN),c=vC; float hard=
 
 // The stack where single books are too small to draw: a long box with one stripe per book.
 export const vsFar = `${H} ${FRAME} layout(location=0) in vec3 aP; layout(location=1) in vec2 aN; uniform mat4 uVP; uniform vec4 uSpan; uniform float uPxA; out vec3 vRel; out vec2 vN; out float vY,vCov;
-void main(){ float s=sign(aP.y),k=abs(aP.y),lim=s>0.?uSpan.y:uSpan.x,y=uSpan.z+(lim-uSpan.z)*pow(k,5.); if(lim<uSpan.z) y=lim; float dd=length(vec3(uCam.x,y,uCam.z)),wk=max(1.,.80*uPxA*dd/.0575); vCov=1./wk; vRel=vec3(aP.x*.0815*wk,s*y,aP.z*.0575*wk)-vec3(uCam.x,0.,uCam.z); vY=uCam.y+s*y; vN=aN; gl_Position=uVP*vec4(vRel,1.); }`;
+void main(){ float s=sign(aP.y),k=abs(aP.y),lim=s>0.?uSpan.y:uSpan.x,y=uSpan.z+(lim-uSpan.z)*pow(k,5.); if(lim<uSpan.z) y=lim; float dd=length(vec3(uCam.x,y,uCam.z)),wk=max(1.,mix(.80,1.7,min(1.,uNight*3.))*uPxA*dd/.0575); vCov=1./wk; vRel=vec3(aP.x*.0815*wk,s*y,aP.z*.0575*wk)-vec3(uCam.x,0.,uCam.z); vY=uCam.y+s*y; vN=aN; gl_Position=uVP*vec4(vRel,1.); }`;
 export const fsFar = `${H} ${FRAME} ${CLOUD} ${SHADE} ${AIR} in vec3 vRel; in vec2 vN; in float vY,vCov; uniform sampler2D uStripe; uniform float uBlur; uniform vec3 uWave; out vec4 o;
 void main(){ float d=length(vRel),b=(vY-.72)/.015, w=max(fwidth(b),uBlur); vec2 q=vec2((floor(b)+.5)/4096.,.5); vec3 c=mix(textureLod(uStripe,q,0.).rgb,textureLod(uStripe,vec2(b/4096.,.5),clamp(log2(w)+1.,0.,9.)).rgb,sat(w*1.2)); float hi=b,ph=.42*sin(hi/520.)+.33*sin(hi/2900.+1.)+.9*sin(hi/17000.+2.); vec3 hu=.42+.40*cos(6.2832*(vec3(0.,.36,.68)+ph)); c=mix(c,hu*hu*1.15,.24*smoothstep(300.,1500.,hi)); c*=1.+(.75*(nz(vec2((abs(vN.x)>.5?vRel.z:vRel.x)*1.9+uCam.x,uT*3.7)).r-.5)+.5*(nz(vec2((abs(vN.x)>.5?vRel.z:vRel.x)*5.3,uT*2.1)).g-.5))*sat(w*.03);
   float f=fract(b),g=mix(.62+.38*smoothstep(0.,.22,min(f,1.-f)),.86,sat(w)); if(abs(vN.x)>.5) c=mix(c,vec3(.80,.72,.58),.5); 
@@ -285,7 +286,7 @@ void main(){ float d=length(vRel),b=(vY-.72)/.015, w=max(fwidth(b),uBlur); vec2 
   float od=0.; vec3 e=vRel; float y0=uCam.y,y1=vY; float a=sat((clamp(B0,min(y0,y1),max(y0,y1))-y0)/(y1-y0+1e-3)),z=sat((clamp(B1,min(y0,y1),max(y0,y1))-y0)/(y1-y0+1e-3)); float t0=min(a,z),t1=max(a,z); if(t1>t0){ float j=ign(gl_FragCoord.xy); for(int i=0;i<14;i++) od+=dens(uCam+vRel*mix(t0,t1,(float(i)+j)/14.),1.,true); od*=(t1-t0)*d/14.; }
   float k=exp(-od); r=r*k+(uUp*1.05+uSunC*.05)*(1.-k); vec3 em=vec3(0);
   if(uWave.x>0.){ float age=uWave.x-uWave.z*pow(clamp(vY/uWave.y,1e-6,1.),.7); if(age>0.){ float l=mix(step(.5,textureLod(uStripe,q,0.).a),textureLod(uStripe,vec2(b/4096.,.5),clamp(log2(w)+1.,0.,9.)).a,sat(w*1.2)); l*=.80+.55*nz(vec2(b*.00021,.3)).r*nz(vec2(b*.0000137,.7)).g*2.2; em=l*vec3(1.,.66,.33)*(c*.9+.75)*1.7*sat(age*5.)*(1.+5.*exp(-age*5.))*(.25+.75*k); } }
-  if(any(isnan(r))) r=vec3(0); if(any(isnan(em))) em=vec3(0); o=vec4((r+vec3(.035,.038,.055)*uNight*(1.-vCov))*pow(vCov,mix(1.,.10,uNight))+em*1.9*pow(vCov,.06),vCov); }`;
+  if(any(isnan(r))) r=vec3(0); if(any(isnan(em))) em=vec3(0); o=vec4((r+vec3(.10,.095,.115)*min(1.,uNight*3.)*(1.-.5*vCov))*pow(vCov,mix(1.,.10,min(1.,uNight*3.)))+em*1.9*pow(vCov,.06),vCov); }`;
 
 // Boxes, tiles, trees ------------------------------------------------------------------------------------
 const FLY = `
